@@ -112,6 +112,31 @@ body{background:#efe3c8;background-image:radial-gradient(circle at 30% 0,#f6ecd6
 .ys .xm::before{transform:translate(-50%,-50%) rotate(45deg)}.ys .xm::after{transform:translate(-50%,-50%) rotate(-45deg)}
 .ys .tag .lbl{position:relative}
 .ysh{width:30px;height:104px;margin-left:-15px}
+
+/* ---- 레이아웃 (사용자가 그린 네모 비율 그대로, 기준 폭 442) ---- */
+.app{padding:10px 8px 24px}
+.lay{width:442px;margin:0 auto;transform-origin:top center}
+.toprow{position:relative;height:60px}
+.toprow .result{position:absolute;left:167px;top:0;width:103px;height:53px;min-height:0;display:block}
+.toprow .badge{width:103px;height:53px;display:flex;align-items:center;justify-content:center;padding:0;font-size:34px;border-radius:10px;border-width:2px;outline-width:1px;line-height:1}
+.toprow .badge.empty{font-size:15px;padding:0}
+.toprow .sub{position:absolute;right:calc(100% + 12px);top:50%;transform:translateY(-50%);white-space:nowrap;margin:0;font-size:14px;min-height:0}
+.gtoggle{position:absolute;right:0;top:7px;width:58px;height:42px;border-radius:8px;border:2px solid #8c6239;background:#fbf5ea;color:#4a321f;font:inherit;font-weight:800;font-size:10.5px;line-height:1.25;white-space:nowrap;cursor:pointer;box-shadow:0 2px 0 #8c6239;padding:0}
+.gtoggle.on{background:#4a321f;color:#fbf5ea;box-shadow:0 2px 0 #2b1b10}
+.gtoggle:active{transform:translateY(2px);box-shadow:none}
+.boardwrap{position:relative;width:442px;height:424px}
+.boardwrap .sticks{position:absolute;left:0;top:0;width:369px;height:354px;max-width:none;transform:scale(1.198);transform-origin:0 0}
+.bottom{position:relative;height:112px;margin-top:11px}
+.gaugebox{position:absolute;left:11px;top:0;width:250px;height:39px;padding:0 12px;border-radius:10px;background:rgba(251,245,234,.95);border:1px solid #cbb694;display:flex;align-items:center}
+.gaugebox .gtrack{width:100%}
+.gaugebox .goff{display:none;position:absolute;inset:0;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#8c735b}
+.gaugebox.gauge-off .gtrack{opacity:.25}
+.gaugebox.gauge-off .goff{display:flex}
+.gaugebox .gfb{top:-11px;right:10px}
+.bottom .recent{position:absolute;left:17px;top:50px;width:243px;height:49px;max-height:none;min-height:0;margin:0;padding:5px 46px 5px 8px;border-radius:10px;overflow:auto;gap:3px;align-content:flex-start}
+.bottom .rchip{font-size:11px;padding:0 6px;line-height:17px}
+.bottom .rclear{position:absolute;right:6px;top:5px;margin:0;font-size:10px;padding:0 6px}
+.bottom .throw{position:absolute;left:281px;top:0;grid-row:auto;grid-column:auto;width:156px;height:112px;min-height:0;font-size:21px;letter-spacing:1px}
 </style>
 </head>
 <body>
@@ -121,24 +146,28 @@ body{background:#efe3c8;background-image:radial-gradient(circle at 30% 0,#f6ecd6
 </div></header>
 <div class="app">
  <main class="main">
-  <section class="stage" aria-live="polite">
-    <div class="sticks" id="sticks"></div>
-    <div class="result" id="result"><div class="badge empty">던져 보세요!</div><div class="sub" id="sub"></div></div>
-  </section>
-
-  <div class="ctrl">
-    <div class="gbox">
-      <span class="gfb" id="gfb" style="display:none"></span>
-      <span class="gnote" id="gnote">게이지 OFF · 버튼을 눌러 바로 던져요</span>
-      <div class="gtrack" id="gtrack" style="display:none"><div class="gfill" id="gfill"></div><div class="gsafe"></div><div class="gmark" id="gmark"></div></div>
+  <div class="lay" id="lay">
+    <!-- 핑크: 윷 결과 / 초록: 게이지바 ON·OFF -->
+    <div class="toprow">
+      <div class="result" id="result" aria-live="polite"><div class="badge empty">던져요!</div><div class="sub" id="sub"></div></div>
+      <button type="button" id="gaugeToggle" class="gtoggle off" aria-pressed="false">🎚 게이지바<br>OFF</button>
     </div>
-    <button class="throw" id="throwBtn" type="button" oncontextmenu="return false;"><span style="pointer-events:none">윷 던지기!</span></button>
-    <div class="recent" id="recent"><span>없음</span></div>
+
+    <!-- 빨강: 윷판 -->
+    <div class="boardwrap"><div class="sticks" id="sticks"></div></div>
+
+    <!-- 보라: 게이지 / 노랑: 윷 기록 / 파랑: 윷 던지기 버튼 -->
+    <div class="bottom">
+      <div class="gaugebox gauge-off" id="gaugeOv">
+        <span class="gfb" id="gfb" style="display:none"></span>
+        <div class="gtrack" id="gtrack"><div class="gfill" id="gfill"></div><div class="gsafe"></div><div class="gmark" id="gmark"></div></div>
+        <span class="goff">게이지 OFF</span>
+      </div>
+      <div class="recent" id="recent"><span>없음</span></div>
+      <button class="throw" id="throwBtn" type="button" oncontextmenu="return false;"><span style="pointer-events:none">윷 던지기!</span></button>
+    </div>
+    <span id="gnote" style="display:none"></span><p id="modeHint" hidden></p>
   </div>
-
-  <div class="modebar"><button type="button" id="gaugeToggle" class="on" aria-pressed="false">🎚 게이지바 OFF</button></div>
-  <p style="margin-top:6px;font-size:11px;color:#6b533e" id="modeHint"></p>
-
  </main>
 </div>
 <script>
@@ -216,7 +245,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(rolls));}catch(e){}}
 
 const CLS={'낙':'r-fail','도':'r-do','개':'r-gae','걸':'r-geol','윷':'r-yut','모':'r-mo','빽도':'r-back','꽝':'r-fail'};
 
-const XF=[-104,-36,36,104];
+const XF=[-108,-36,36,108];
 /* ---- 반원 기둥 3D 모델: 납작한 면 + 둥근 등(8면) + 양 끝 마구리 ---- */
 let labelPos={back:0,fail:3};
 const R=14,LEN=104,NF=8,TILT=16;
@@ -317,9 +346,9 @@ function throwYut(isNak){
     const nak=isNak&&i===nakIdx;
     const tf=rnd(...style.tf);                 // 공중에 떠 있는 시간
     const tr=rnd(...style.tr);                 // 착지 후 구르는 시간
-    const xf=Math.max(-150,Math.min(150,(XF[i]*style.ex)+rnd(-20,20)+drift*rnd(.2,1)));
-    const yL=rnd(...style.yL);
-    const yE=Math.min(116,yL+rnd(...style.roll));
+    const xf=Math.max(-122,Math.min(122,(XF[i]*style.ex)+rnd(-20,20)+drift*rnd(.2,1)));
+    const yL=rnd(...style.yL)+55;
+    const yE=Math.min(190,yL+rnd(...style.roll));
     const bnc=style.bnc.map(v=>v*rnd(.7,1.25)).filter(v=>v>1.5);
     const trMin=bnc.reduce((s,v)=>s+.07+.012*v,0)+.2;
     return{i,delay:Math.random()*.14,T,nak,tf,tr:Math.max(tr,trMin),
@@ -409,6 +438,9 @@ function renderHistory(){
 document.getElementById('sndBtn').addEventListener('click',e=>{soundEnabled=!soundEnabled;e.currentTarget.textContent=soundEnabled?'🔊 효과음 켜짐':'🔇 효과음 꺼짐';});
 renderHistory();
 
+function fitLayout(){const lay=document.getElementById('lay');const z=Math.min(1.464,(window.innerWidth-16)/442,(window.innerHeight-64)/610);lay.style.zoom=Math.max(.3,z);}
+window.addEventListener('resize',fitLayout);fitLayout();
+
 /* 마지막 결과 복원 */
 if(rolls[0]){
   const h=rolls[0];
@@ -424,10 +456,11 @@ let gauge={charging:false,value:0,dir:1,last:0,raf:null},fbTimer=null;
 function setMode(sp){
   special=sp;
   const t=document.getElementById('gaugeToggle');
-  t.textContent=sp?'🎚 게이지바 ON':'🎚 게이지바 OFF';
-  t.className=sp?'on':'off';t.setAttribute('aria-pressed',sp?'true':'false');
-  gt.style.display=sp?'block':'none';gn.style.display=sp?'none':'block';
-  document.getElementById('modeHint').textContent=sp?'게이지 ON · 버튼을 꾹 누르고 초록 구간에서 떼세요. 초록 구간 밖에서는 5% 확률로 낙이 나와요':'게이지 OFF · 버튼을 누르면 바로 던져요 (낙 없음)';
+  t.innerHTML='🎚 게이지바<br>'+(sp?'ON':'OFF');
+  t.className='gtoggle '+(sp?'on':'off');t.setAttribute('aria-pressed',sp?'true':'false');
+  t.title=sp?'게이지 ON · 버튼을 꾹 누르고 초록 구간에서 떼세요. 초록 구간 밖에서는 5% 확률로 낙이 나와요':'게이지 OFF · 버튼을 누르면 바로 던져요 (낙 없음)';
+  document.getElementById('gaugeOv').classList.toggle('gauge-off',!sp);
+  gt.style.display='block';
   try{localStorage.setItem('yutThrowerMode',sp?'1':'0');}catch(e){}
 }
 document.getElementById('gaugeToggle').addEventListener('click',()=>{if(!busy&&!gauge.charging)setMode(!special);});
